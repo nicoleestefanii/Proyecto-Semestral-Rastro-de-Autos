@@ -14,7 +14,7 @@ PHP 8 + PDO + MySQL, MVC propio, contratos (interfaces) criptográficos, factura
 
 - 🎥 Video explicativo: [https://utpac-my.sharepoint.com/:f:/g/personal/nicole_pinto_utp_ac_pa/IgDCrI97yk93SbXPVxNoltnfARZOIcHyxizF42BoXNvvQcc?e=ozar0q]
 - 🗄️ Backup de la base de datos: [https://utpac-my.sharepoint.com/:f:/g/personal/nicole_pinto_utp_ac_pa/IgDUldzgZM4pRanOPB-e98cpAZjhE1mTkhgxr2m5Lhe4hf8?e=Esyc7U]
-- 📄 Documentación completa (UML, requisitos, BD): [`docs/Documentacion_Rastro_de_Autos.docx`](docs/Documentacion_Rastro_de_Autos.docx)
+- 📄 Documentación completa (UML, requisitos, BD): [`docs/RastrodeAutos.pdf`](docs/RastrodeAutos.pdf)
 
 ## 🛠️ Tecnologías Utilizadas
 
