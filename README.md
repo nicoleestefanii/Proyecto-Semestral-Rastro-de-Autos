@@ -62,7 +62,7 @@ PHP 8 + PDO + MySQL, MVC propio, contratos (interfaces) criptográficos, factura
 
 - **Auditoría de firmas:** verifica cada firma y detecta registros alterados.
 
-![Auditoría](docs/capturas/08_auditoria.png)
+![Auditoría](docs/capturas/08.png)
 
 ## 📁 Estructura de Carpetas o Directorios
 
