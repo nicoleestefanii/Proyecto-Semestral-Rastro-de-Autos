@@ -1,0 +1,11 @@
+<?php
+// Copia este archivo como config.local.php y ajusta lo necesario.
+return [
+    'app' => ['url_base' => '/rastro'],
+    'db'  => ['host' => 'localhost', 'nombre' => 'rastro_db', 'usuario' => 'root', 'clave' => ''],
+    'certificado' => ['clave' => 'UNA-CLAVE-LARGA-PARA-EL-CERTIFICADO'],
+    'hmac_secreto' => 'UN-SECRETO-LARGO-Y-ALEATORIO',
+    // OPCIONAL. Solo si la firma del PDF o la generación de llaves falla con
+    // «Error getting private key». Normalmente se detecta sola.
+    // 'openssl_conf' => 'C:/wamp64/bin/php/php8.3.28/extras/ssl/openssl.cnf',
+];

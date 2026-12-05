@@ -1,0 +1,12 @@
+vendor/
+config/config.local.php
+storage/keys/*.pem
+storage/cert/*
+storage/facturas/*.pdf
+storage/logs/*.log
+uploads/partes/*
+uploads/miniaturas/*
+!**/.gitkeep
+
+config/*.e2e.bak
+*.bak
