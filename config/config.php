@@ -5,10 +5,15 @@
  */
 $base = dirname(__DIR__);
 
+// Ruta URL de la aplicación: se detecta sola a partir del script en ejecución, de modo que
+// funcione con cualquier nombre de carpeta dentro de www. Se puede forzar en config.local.php.
+$script  = PHP_SAPI === 'cli' ? '' : str_replace(chr(92), '/',(string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$urlBase = $script !== '' ? rtrim(dirname($script), '/') : '/' . basename($base);
+
 $config = [
     'app' => [
         'nombre'   => 'Rastro de Autos',
-        'url_base' => '/rastro',        // carpeta dentro de www de WAMP
+        'url_base' => $urlBase,        // autodetectado (carpeta dentro de www de WAMP)
         'itbms'    => 0.07,             // 7 %
         'debug'    => false,
     ],

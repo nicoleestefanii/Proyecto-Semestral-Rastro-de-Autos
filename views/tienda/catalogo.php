@@ -13,12 +13,7 @@
 <p class="ayuda"><?= (int) $total ?> parte(s)</p>
 <div class="rejilla">
     <?php foreach ($partes as $p): ?>
-    <a class="parte" href="<?= e(ruta('tienda/detalle', ['id' => $p['id']])) ?>">
-        <?php if ($p['miniatura']): ?><img src="<?= e(asset('uploads/miniaturas/' . $p['miniatura'])) ?>" alt="<?= e($p['nombre']) ?>"><?php else: ?><div class="sin-imagen">Sin imagen</div><?php endif; ?>
-        <div class="cuerpo"><div class="nombre"><?= e($p['nombre']) ?></div>
-            <small><?= e($p['marca'] . ' ' . $p['modelo'] . ' ' . $p['anio']) ?></small>
-            <div class="precio"><?= e(dinero($p['precio'])) ?></div>
-            <small><?= (int) $p['cantidad'] > 0 ? (int) $p['cantidad'] . ' en existencia' : 'Agotada' ?></small></div></a>
+    <?php require __DIR__ . '/_parte.php'; ?>
     <?php endforeach; if (!$partes): ?><p>No hay partes que coincidan con la búsqueda.</p><?php endif; ?>
 </div>
 <?= paginador($pagina, $paginas, 'tienda/catalogo', array_filter(array_diff_key($f, ['solo_publicas' => 1]), static fn($v) => $v !== '' && $v !== 0)) ?>

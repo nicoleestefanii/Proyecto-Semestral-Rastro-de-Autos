@@ -34,7 +34,7 @@ final class FirmadorRegistros
 
         $firma = $this->servicio->transformar($carga, ['llave_privada' => $llavePem]);
 
-        $this->firmas->registrar($staff['id'], $staff['llave_id'] ?? 0 ?: null, $this->servicio->algoritmo(),
+        $this->firmas->registrar($staff['id'], $staff['llave_id'] ?: null, $this->servicio->algoritmo(),
             $entidad, $entidadId, $accion, $carga, $firma);
     }
 

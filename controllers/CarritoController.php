@@ -15,7 +15,7 @@ final class CarritoController extends Controller
         $id   = Sanitizador::entero($_POST['id'] ?? 0);
         $cant = max(1, Sanitizador::entero($_POST['cantidad'] ?? 1, 1));
         $p    = (new ParteModelo())->obtener($id);
-        if ($p === null || !(int) $p['activo'] || (int) $p['cantidad'] < 1) {
+        if ($p === null || !(int) $p['activo'] || !(int) $p['categoria_activa'] || (int) $p['cantidad'] < 1) {
             $this->flash('error', 'La parte no está disponible.');
             $this->redirigir('tienda/catalogo');
         }

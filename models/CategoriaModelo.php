@@ -8,6 +8,12 @@ final class CategoriaModelo extends Modelo
                FROM categorias c' . ($soloActivas ? ' WHERE c.activo = 1' : '') . ' ORDER BY c.nombre');
     }
 
+    /** Categorías activas con al menos una parte (las que se muestran en la tienda). */
+    public function conPartes(): array
+    {
+        return array_values(array_filter($this->listar(true), static fn(array $c) => (int) $c['total_partes'] > 0));
+    }
+
     public function obtener(int $id): ?array
     {
         return $this->db->fila('SELECT * FROM categorias WHERE id = ?', [$id]);

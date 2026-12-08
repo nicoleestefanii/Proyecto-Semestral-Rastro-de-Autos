@@ -1,7 +1,7 @@
 <?php
 final class FirmaModelo extends Modelo
 {
-    public function registrar(int $usuarioId, int $llaveId, string $algoritmo, string $entidad, int $entidadId,
+    public function registrar(int $usuarioId, ?int $llaveId, string $algoritmo, string $entidad, int $entidadId,
                               string $accion, string $carga, string $firma): int
     {
         $this->db->ejecutar(
@@ -14,7 +14,7 @@ final class FirmaModelo extends Modelo
     {
         return $this->db->consultar(
             'SELECT f.*, u.usuario, l.llave_publica FROM firmas_registro f
-               JOIN usuarios u ON u.id = f.usuario_id JOIN llaves_usuario l ON l.id = f.llave_id
+               JOIN usuarios u ON u.id = f.usuario_id LEFT JOIN llaves_usuario l ON l.id = f.llave_id
               ORDER BY f.id DESC LIMIT ' . (int) $limite);
     }
 }

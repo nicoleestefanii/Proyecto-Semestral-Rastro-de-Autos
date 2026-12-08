@@ -9,7 +9,7 @@ final class TiendaController extends Controller
     {
         $partes = new ParteModelo();
         $this->render('tienda/index', [
-            'categorias' => array_filter((new CategoriaModelo())->listar(true), static fn($c) => (int) $c['total_partes'] > 0),
+            'categorias' => (new CategoriaModelo())->conPartes(),
             'recientes'  => $partes->buscar(['solo_publicas' => true], 8, 0),
         ], 'tienda');
     }
@@ -30,7 +30,7 @@ final class TiendaController extends Controller
         $this->render('tienda/catalogo', [
             'partes' => $partes->buscar($f, self::POR_PAGINA, ($pagina - 1) * self::POR_PAGINA),
             'f' => $f, 'categoria' => $categoria, 'total' => $total, 'pagina' => $pagina, 'paginas' => $paginas,
-            'categorias' => array_filter((new CategoriaModelo())->listar(true), static fn($c) => (int) $c['total_partes'] > 0),
+            'categorias' => (new CategoriaModelo())->conPartes(),
             'marcas' => $partes->marcas(),
         ], 'tienda');
     }
@@ -38,7 +38,7 @@ final class TiendaController extends Controller
     public function accionDetalle(): void
     {
         $p = (new ParteModelo())->obtener(Sanitizador::entero($_GET['id'] ?? 0));
-        if ($p === null || !(int) $p['activo']) {
+        if ($p === null || !(int) $p['activo'] || !(int) $p['categoria_activa']) {
             throw new HttpException('La parte solicitada no está disponible.', 404);
         }
         $this->render('tienda/detalle', ['p' => $p], 'tienda');

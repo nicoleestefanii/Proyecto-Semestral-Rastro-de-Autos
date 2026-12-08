@@ -67,6 +67,12 @@ $pdo->exec("UPDATE firmas_registro SET carga = REPLACE(carga, '10.5', '1.5')");
 $filas = (new FirmaModelo())->listar();
 t('auditoria detecta manipulacion', !FirmadorRegistros::verificar($filas[0]));
 
+// respaldo HMAC: firma sin llave (llave_id NULL) debe registrarse y verse en la auditoría
+Auth::entrarStaff($u->obtener($uid), [], null, null);
+(new FirmadorRegistros(new FirmaHmac('secreto-prueba'), new FirmaModelo()))->firmar('parte', 6, 'crear', ['nombre' => 'Faro']);
+$hmacFilas = array_values(array_filter((new FirmaModelo())->listar(), static fn($f) => $f['algoritmo'] === 'HMAC-SHA256'));
+t('firma HMAC sin llave registrada y listada', count($hmacFilas) === 1 && $hmacFilas[0]['llave_id'] === null);
+
 // ---- Imágenes ----
 $im = imagecreatetruecolor(800, 600); imagefill($im, 0, 0, imagecolorallocate($im, 30, 90, 160)); imagejpeg($im, "$tmp/o.jpg");
 $r = (new ManejadorImagenes())->procesar("$tmp/o.jpg");

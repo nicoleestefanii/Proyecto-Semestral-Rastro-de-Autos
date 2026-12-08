@@ -17,11 +17,13 @@ final class FacturaPdf
         if (!self::disponible()) {
             throw new FirmaException('Falta TCPDF. Ejecuta «composer install» en la carpeta del proyecto.');
         }
+        try {
+            GestorCertificado::asegurar();   // lo crea si falta o si su clave no coincide
+        } catch (RuntimeException $e) {
+            throw new FirmaException('Falta el certificado del sistema y no se pudo generar: ' . $e->getMessage());
+        }
         $crt   = (string) Config::obtener('certificado.crt');
         $llave = (string) Config::obtener('certificado.llave');
-        if (!is_file($crt) || !is_file($llave)) {
-            throw new FirmaException('Falta el certificado del sistema. Ejecuta «php bin/generar_certificado.php».');
-        }
 
         $itbmsPct = (int) round((float) Config::obtener('app.itbms') * 100);
         $numero   = 'F-' . str_pad((string) $venta['id'], 6, '0', STR_PAD_LEFT);

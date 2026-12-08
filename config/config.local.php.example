@@ -1,7 +1,7 @@
 <?php
 // Copia este archivo como config.local.php y ajusta lo necesario.
 return [
-    'app' => ['url_base' => '/rastro'],
+    // 'app' => ['url_base' => '/mi-carpeta'],   // OPCIONAL: se autodetecta; solo si necesitas forzarla
     'db'  => ['host' => 'localhost', 'nombre' => 'rastro_db', 'usuario' => 'root', 'clave' => ''],
     'certificado' => ['clave' => 'UNA-CLAVE-LARGA-PARA-EL-CERTIFICADO'],
     'hmac_secreto' => 'UN-SECRETO-LARGO-Y-ALEATORIO',

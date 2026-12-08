@@ -1,7 +1,7 @@
 <?php
 final class ParteModelo extends Modelo
 {
-    private const BASE = 'SELECT p.*, c.nombre AS categoria, c.seccion, u.usuario AS creado_por_usuario
+    private const BASE = 'SELECT p.*, c.nombre AS categoria, c.seccion, c.activo AS categoria_activa, u.usuario AS creado_por_usuario
                             FROM partes p
                             JOIN categorias c ON c.id = p.categoria_id
                             JOIN usuarios u   ON u.id = p.creado_por';

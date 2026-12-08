@@ -14,15 +14,21 @@ if tenia_local:
     shutil.move(local, respaldo)          # la configuración real se protege y se restaura al final
 
 def restaurar():
-    if os.path.exists(local):
+    # Idempotente: se llama desde finally y desde atexit; no debe borrar la configuración ya restaurada.
+    if tenia_local:
+        if os.path.exists(respaldo):
+            if os.path.exists(local):
+                os.remove(local)
+            shutil.move(respaldo, local)
+    elif os.path.exists(local):
         os.remove(local)
-    if tenia_local and os.path.exists(respaldo):
-        shutil.move(respaldo, local)
 import atexit; atexit.register(restaurar)
 for d in ('keys', 'up', 'min', 'fac', 'log'):
     os.makedirs(os.path.join(tmp, d))
 open(local, 'w').write(f"""<?php return ['app'=>['url_base'=>'','debug'=>false],
- 'rutas'=>['llaves'=>'{tmp}/keys','uploads'=>'{tmp}/up','miniaturas'=>'{tmp}/min','facturas'=>'{tmp}/fac','logs'=>'{tmp}/log']];""")
+ 'rutas'=>['llaves'=>'{tmp}/keys','uploads'=>'{tmp}/up','miniaturas'=>'{tmp}/min','facturas'=>'{tmp}/fac','logs'=>'{tmp}/log'],
+ 'certificado'=>['crt'=>'{tmp}/cert.crt','llave'=>'{tmp}/cert.key','clave'=>'clave-e2e']];""")
+HAY_VENDOR = os.path.exists(os.path.join(RAIZ, 'vendor', 'autoload.php'))
 env = dict(os.environ, RASTRO_TEST_DB=dbf)
 subprocess.run(['php', os.path.join(RAIZ, 'tests/preparar.php'), dbf], check=True, env=env, stdout=subprocess.DEVNULL)
 srv = subprocess.Popen(['php', '-d', f'auto_prepend_file={RAIZ}/tests/prepend.php', '-S', '127.0.0.1:8099', '-t', RAIZ],
@@ -157,13 +163,19 @@ try:
     s, h, _ = cl.post('carrito/actualizar', {'cantidad[1]': 3}, 'carrito/ver'); t('actualizar cantidad', 'B/. 360.00' in h)
     s, h, _ = cl.post('compra/confirmar', {}, 'carrito/ver')
     t('compra registrada', 'Compra registrada' in h and 'B/. 385.20' in h)
-    t('factura: aviso si TCPDF no está', 'factura PDF no pudo generarse' in h)
+    if HAY_VENDOR:
+        t('factura generada sin avisos (certificado automático)', 'factura PDF no pudo generarse' not in h)
+    else:
+        t('factura: aviso si TCPDF no está', 'factura PDF no pudo generarse' in h)
     st = sqlite3.connect(dbf).execute('SELECT cantidad FROM partes WHERE id=1').fetchone()[0]
     t('inventario reducido (4 -> 1)', st == 1)
     s, h, _ = cl.post('carrito/agregar', {'id': 1, 'cantidad': 1}, 'tienda/detalle&id=1')
     s, h, _ = cl.post('compra/confirmar', {}, 'carrito/ver'); t('segunda compra agota existencias', 'Compra registrada' in h)
     s, h, _ = cl.get('tienda/detalle&id=1'); t('parte agotada', 'Agotada' in h)
     s, h, _ = cl.get('compra/mis'); t('mis compras', h.count('compra%2Ffactura') >= 2)
+    if HAY_VENDOR:
+        s, h, r = cl.get('compra/factura&id=1')
+        t('factura PDF/A firmada digitalmente', s == 200 and h.startswith('%PDF') and '/ByteRange' in h and 'pdfaid:part' in h and 'adbe.pkcs7.detached' in h)
     otro = Cli(); otro.post('tienda/registro', {'nombre': 'Otro Cliente', 'email': 'c2@x.com', 'telefono': '', 'clave': 'Cliente#2027'}, 'tienda/registro')
     s, h, _ = otro.get('compra/factura&id=1'); t('no ve facturas ajenas (404)', s == 404)
     s, h, _ = cl.post('tienda/logout', {}, 'tienda/index'); t('logout cliente', 'Ingresar' in h)
@@ -173,7 +185,12 @@ try:
 
     # ---------- reportes ----------
     s, h, _ = ad.get('reporte/index'); t('estadísticas: mes, categoría, más vendidas', 'Ventas por mes' in h and 'Puerta delantera' in h and 'B/. 480.00' in h)
-    s, h, _ = ad.get('reporte/inventario'); t('excel sin PhpSpreadsheet: error claro', s == 500 and 'composer install' in h)
+    if HAY_VENDOR:
+        s, h, r = ad.get('reporte/inventario'); t('excel de inventario (.xlsx)', s == 200 and h.startswith('PK') and 'spreadsheetml' in r.headers.get('Content-Type', ''))
+        s, h, r = ad.get('reporte/inventario&categoria_id=1'); t('excel de inventario filtrado por categoría', s == 200 and h.startswith('PK'))
+        s, h, r = ad.get('reporte/ventas&anio=' + time.strftime('%Y')); t('excel de estadísticas de ventas', s == 200 and h.startswith('PK'))
+    else:
+        s, h, _ = ad.get('reporte/inventario'); t('excel sin PhpSpreadsheet: error claro', s == 500 and 'composer install' in h)
     s, h, _ = ad.post('auth/logout', {}, 'panel/index'); t('logout staff', 'Acceso del personal' in h)
     log = open(f'{tmp}/log/app.log').read() if os.path.exists(f'{tmp}/log/app.log') else ''
     t('errores registrados en log, no en pantalla', 'FirmaException' in log or 'HttpException' in log)

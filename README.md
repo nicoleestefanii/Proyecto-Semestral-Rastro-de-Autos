@@ -67,7 +67,7 @@ PHP 8 + PDO + MySQL, MVC propio, contratos (interfaces) criptográficos, factura
 ## 📁 Estructura de Carpetas o Directorios
 
 ```plaintext
-rastrofinal/
+Proyecto-Semestral-Rastro-de-Autos/
 ├── assets/        # CSS y JavaScript
 ├── bin/           # Scripts de consola: instalar.php, generar_certificado.php
 ├── config/        # config.php y config.local.php.example (config.local.php no se sube)
@@ -88,24 +88,24 @@ rastrofinal/
 
 ## ▶️ Instrucciones de Ejecución / Uso
 
-1. **Clonar el repositorio** (o copiar la carpeta) en `C:\wamp64\www\rastrofinal`. El nombre de la carpeta debe coincidir con `app.url_base`.
+1. **Clonar el repositorio** (o copiar la carpeta) dentro de `C:\wamp64\www\`. La carpeta puede llamarse como quieras: la ruta web se detecta sola (en los ejemplos se usa `Proyecto-Semestral-Rastro-de-Autos`).
 2. **Instalar dependencias:** `composer install` (omitir si ya existe `vendor/`).
 3. **Base de datos:** en phpMyAdmin (`http://localhost/phpmyadmin`) crear la base vacía `rastro_db` (cotejamiento `utf8mb4_unicode_ci`) e **importar el backup `rastro_db.sql`**. Alternativa desde cero: importar `database/rastro.sql` (crea `rastro_db` y los datos iniciales) y luego ejecutar `bin\instalar.php` (paso 5).
-4. **Configurar el entorno local:** copiar `config/config.local.php.example` a `config/config.local.php` y ajustar `'app' => ['url_base' => '/rastrofinal']`, la clave de MySQL, `certificado.clave` y `hmac_secreto`.
-5. **Crear usuarios (solo si se importó `database/rastro.sql`) y certificado** con el PHP de WampServer (ajustar la versión):
+4. **Configurar el entorno local:** copiar `config/config.local.php.example` a `config/config.local.php` y ajustar la clave de MySQL, `certificado.clave` y `hmac_secreto`. (`app.url_base` es opcional: solo se define si se necesita forzar la ruta.)
+5. **Crear usuarios** (solo si se importó `database/rastro.sql`) con el PHP de WampServer (ajustar la versión):
    ```bash
-   cd C:\wamp64\www\rastro
+   cd C:\wamp64\www\Proyecto-Semestral-Rastro-de-Autos
    C:\wamp64\bin\php\php8.3.28\php.exe bin\instalar.php
-   C:\wamp64\bin\php\php8.3.28\php.exe bin\generar_certificado.php
    ```
-6. **Abrir** `http://localhost/rastro/` (tienda) o `http://localhost/rastro/index.php?r=auth/login` (personal).
+   El certificado de las facturas se genera solo al emitir la primera factura. También puede crearse a mano con `bin\generar_certificado.php`.
+6. **Abrir** `http://localhost/Proyecto-Semestral-Rastro-de-Autos/` (tienda) o `http://localhost/Proyecto-Semestral-Rastro-de-Autos/index.php?r=auth/login` (personal).
 
 | Usuario | Rol | Contraseña inicial |
 |---|---|---|
 | `admin` | Administrador | `Admin#2026` |
 | `operador` | Operador (categorías, inventario y reportes) | `Operador#2026` |
 
-> Con el backup de la base de datos, las contraseñas son las configuradas por el grupo. Copie también la carpeta `storage/keys/` junto con el backup: ahí están las llaves privadas cifradas que permiten firmar.
+> Con el backup de la base de datos, las contraseñas son las configuradas por el grupo. Copie también las carpetas `storage/keys/` (llaves privadas cifradas que permiten firmar) y `uploads/` (imágenes y miniaturas de las partes) junto con el backup.
 
 > Cambie las contraseñas desde «Cambiar contraseña» después del primer ingreso.
 
@@ -117,7 +117,8 @@ rastrofinal/
 | `Falta TCPDF` / error al exportar Excel | Ejecutar `composer install`. |
 | `Unknown database` | Crear `rastro_db` e importar el backup `.sql`. |
 | `Access denied` | Revisar `db.usuario` y `db.clave` en `config.local.php`. |
-| 404 o sin estilos | `app.url_base` no coincide con el nombre de la carpeta. |
+| 404 o sin estilos | Abra el sitio por `http://localhost/<carpeta>/`. Si usa un alias o host virtual, fuerce `app.url_base` en `config.local.php`. |
+| La factura PDF no se genera | Revise `storage/logs/app.log`. Debe existir `vendor/` (`composer install`) y OpenSSL activo; el certificado se crea solo. |
 | Cuenta bloqueada | Esperar 15 min o `UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE usuario = 'admin';` |
 
 
